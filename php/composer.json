@@ -1,0 +1,48 @@
+{
+  "name": "crawlora/fanaticslive",
+  "description": "PHP client for Crawlora's hosted Fanatics Live API. Access league and shop discovery, live and replay shows, card breaks, and spot search.",
+  "keywords": [
+    "crawlora",
+    "api-client",
+    "sdk",
+    "web-scraping",
+    "scraping-api",
+    "fanaticslive",
+    "fanatics-live",
+    "fanaticslive-api",
+    "fanatics-live-api",
+    "fanaticslive-scraper",
+    "fanatics-live-scraper",
+    "fanaticslive-data",
+    "fanatics-live-data",
+    "fanaticslive-league-shop-discovery",
+    "fanaticslive-live-replay-shows",
+    "fanaticslive-card-breaks",
+    "fanaticslive-spot-search"
+  ],
+  "type": "library",
+  "license": "MIT",
+  "require": {
+    "php": ">=8.1",
+    "ext-curl": "*",
+    "ext-json": "*"
+  },
+  "autoload": {
+    "psr-4": {
+      "Crawlora\\Fanaticslive\\": "src/Crawlora/Fanaticslive/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Crawlora\\Fanaticslive\\Tests\\": "tests/"
+    }
+  },
+  "scripts": {
+    "test": "php tests/client_test.php"
+  },
+  "homepage": "https://crawlora.net/?utm_source=packagist&utm_medium=referral&utm_campaign=platform-clients&utm_content=fanaticslive-php-homepage",
+  "support": {
+    "source": "https://github.com/Crawlora-org/crawlora-fanaticslive",
+    "docs": "https://github.com/Crawlora-org/crawlora-fanaticslive/blob/main/php/README.md"
+  }
+}

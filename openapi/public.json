@@ -1,0 +1,2203 @@
+{
+  "basePath": "/api/v1",
+  "definitions": {
+    "app.Response": {
+      "description": "The Response struct is used for wrapping the API response with a code, message, and data.",
+      "properties": {
+        "code": {
+          "description": "Code is the HTTP status code or a custom code used to indicate the result of the request\n@example 200",
+          "type": "integer"
+        },
+        "data": {
+          "description": "Data is the response data (can be any object or null)\n@example {\"id\": 1, \"name\": \"John Doe\"}"
+        },
+        "error_code": {
+          "description": "ErrorCode is a stable text code for the failure. Only errors have it.",
+          "type": "string"
+        },
+        "msg": {
+          "description": "Msg is the message that describes the result of the request\n@example \"Request successful\""
+        },
+        "retryable": {
+          "description": "Retryable tells whether the same request may succeed later without a change. Only errors have it.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.AuctionSpot": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "spot_number": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.BreakDetail": {
+      "properties": {
+        "break_items_counts": {
+          "$ref": "#/definitions/fanaticslive.BreakSpotsCounts"
+        },
+        "break_mechanic_type": {
+          "type": "string"
+        },
+        "break_spots_counts": {
+          "$ref": "#/definitions/fanaticslive.BreakSpotsCounts"
+        },
+        "break_to_vault_eligible": {
+          "type": "boolean"
+        },
+        "description": {
+          "type": "string"
+        },
+        "extended_bidding_enabled": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "string"
+        },
+        "inserted_at": {
+          "type": "string"
+        },
+        "lowest_spot_price": {
+          "$ref": "#/definitions/fanaticslive.Money"
+        },
+        "minimum_bid": {
+          "$ref": "#/definitions/fanaticslive.Money"
+        },
+        "parent_break_id": {
+          "type": "string"
+        },
+        "pricing_type": {
+          "description": "PricingType: SET_PRICE (fixed spot prices) or AUCTION (each spot\nauctioned live from minimum_bid), both observed live 2026-12-17.",
+          "enum": [
+            "SET_PRICE",
+            "AUCTION"
+          ],
+          "example": "SET_PRICE",
+          "type": "string"
+        },
+        "products": {
+          "items": {
+            "$ref": "#/definitions/fanaticslive.BreakProduct"
+          },
+          "type": "array"
+        },
+        "selection_type": {
+          "description": "SelectionType: PICK_YOUR_SLOT (the buyer picks a spot) or RANDOM\n(spots are assigned at random), both observed live 2026-12-17.",
+          "enum": [
+            "PICK_YOUR_SLOT",
+            "RANDOM"
+          ],
+          "example": "PICK_YOUR_SLOT",
+          "type": "string"
+        },
+        "show": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/fanaticslive.BreakShow"
+            }
+          ],
+          "description": "Show is the show this break belongs to. Set by GET\n/fanaticslive/break/{id}; omitted inside GET /fanaticslive/show/{id}/spots,\nwhose response already names the show."
+        },
+        "spots": {
+          "items": {
+            "$ref": "#/definitions/fanaticslive.BreakSpot"
+          },
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "READY",
+            "RIPPING",
+            "COMPLETE"
+          ],
+          "example": "READY",
+          "type": "string"
+        },
+        "template": {
+          "$ref": "#/definitions/fanaticslive.BreakTemplate"
+        },
+        "title": {
+          "type": "string"
+        },
+        "tradebacks_enabled": {
+          "type": "boolean"
+        },
+        "type": {
+          "enum": [
+            "PERSONAL",
+            "GROUP"
+          ],
+          "example": "GROUP",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.BreakProduct": {
+      "properties": {
+        "cards_per_pack": {
+          "type": "integer"
+        },
+        "category": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "is_digital": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "packs_per_box": {
+          "type": "integer"
+        },
+        "product_type": {
+          "type": "string"
+        },
+        "quantity": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.BreakShow": {
+      "properties": {
+        "channel": {
+          "$ref": "#/definitions/fanaticslive.LiveShowChannel"
+        },
+        "country": {
+          "example": "GB",
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "starts_at": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "ACTIVE",
+            "PREPARING",
+            "COMPLETE"
+          ],
+          "example": "PREPARING",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.BreakSpot": {
+      "properties": {
+        "buyer": {
+          "$ref": "#/definitions/fanaticslive.SpotBuyer"
+        },
+        "digital_rip_status": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "description": "Label is the spot's allocation as the seller named it: a team\n(\"Arsenal\"), a player (\"ARSENAL - BUKAYO SAKA\"), a combination, or a\ngeneric \"Personal 1\" / \"Spot randomly assigned\".",
+          "type": "string"
+        },
+        "label_abbreviation": {
+          "type": "string"
+        },
+        "logo_url": {
+          "type": "string"
+        },
+        "previous_price": {
+          "$ref": "#/definitions/fanaticslive.Money"
+        },
+        "price": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/fanaticslive.Money"
+            }
+          ],
+          "description": "Price is the spot's listed price. Null on AUCTION breaks."
+        },
+        "price_discount_percentage": {
+          "type": "number"
+        },
+        "purchasable": {
+          "description": "Purchasable is true while the spot can still be bought.",
+          "type": "boolean"
+        },
+        "raw_price": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/fanaticslive.Money"
+            }
+          ],
+          "description": "RawPrice is Fanatics Live's own rawPrice field. Observed live\n(2026-12-17): 0 on every unclaimed spot; on a claimed SET_PRICE spot the\nprice the spot went for (usually equal to price, sometimes lower when a\ndiscount applied); on a COMPLETE AUCTION break the only per-spot amount,\nvarying above the break's minimum bid. Fanatics Live does not document\nthe field, so reading it as the amount paid is an inference."
+        },
+        "spot_number": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.BreakSpotsCounts": {
+      "properties": {
+        "available": {
+          "type": "integer"
+        },
+        "claimed": {
+          "type": "integer"
+        },
+        "total": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.BreakSummary": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "minimum_bid": {
+          "$ref": "#/definitions/fanaticslive.Money"
+        },
+        "pricing_type": {
+          "enum": [
+            "SET_PRICE",
+            "AUCTION"
+          ],
+          "example": "SET_PRICE",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "READY",
+            "RIPPING",
+            "COMPLETE"
+          ],
+          "example": "READY",
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "PERSONAL",
+            "GROUP"
+          ],
+          "example": "PERSONAL",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.BreakTemplate": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.BrowseResponse": {
+      "properties": {
+        "league": {
+          "type": "string"
+        },
+        "shows": {
+          "items": {
+            "$ref": "#/definitions/fanaticslive.LiveShow"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.ChannelResponse": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "live_shows": {
+          "description": "LiveShows and ReplayShows are each capped to the first page (see\nGET /fanaticslive/shop/{slug}/shows for cursor-paginated access to a\nchannel's full show history via its parent shop).",
+          "items": {
+            "$ref": "#/definitions/fanaticslive.LiveShow"
+          },
+          "type": "array"
+        },
+        "logo_url": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "replay_shows": {
+          "items": {
+            "$ref": "#/definitions/fanaticslive.LiveShow"
+          },
+          "type": "array"
+        },
+        "shop": {
+          "$ref": "#/definitions/fanaticslive.ChannelShopSummary"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.ChannelShopSummary": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.CurrentAuction": {
+      "properties": {
+        "break_mechanic_expiration": {
+          "type": "string"
+        },
+        "break_mechanic_revealed_spots": {
+          "items": {
+            "$ref": "#/definitions/fanaticslive.AuctionSpot"
+          },
+          "type": "array"
+        },
+        "break_mechanic_threshold": {
+          "$ref": "#/definitions/fanaticslive.Money"
+        },
+        "break_mechanic_type": {
+          "description": "BreakMechanicType is the break's extra auction mechanic, when it has\none; STASH_OR_PASS observed.",
+          "example": "STASH_OR_PASS",
+          "type": "string"
+        },
+        "disallow_outbidding_self": {
+          "type": "boolean"
+        },
+        "ends_at": {
+          "description": "EndsAt is when bidding closes (bids near the end extend it upstream).",
+          "example": "2026-12-19T13:33:59.735115Z",
+          "type": "string"
+        },
+        "failure_reason": {
+          "description": "FailureReason is set on a FAILED auction; NO_BIDS observed.",
+          "example": "NO_BIDS",
+          "type": "string"
+        },
+        "high_bid": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/fanaticslive.Money"
+            }
+          ],
+          "description": "HighBid is the current highest bid; omitted before the first bid."
+        },
+        "high_bid_local": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/fanaticslive.Money"
+            }
+          ],
+          "description": "HighBidLocal is HighBid in the viewer's local currency as Fanatics\nLive converts it (equal to HighBid on UK shows read from the UK)."
+        },
+        "high_bidder": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/fanaticslive.SpotBuyer"
+            }
+          ],
+          "description": "HighBidder is the account holding the high bid; omitted before the\nfirst bid."
+        },
+        "id": {
+          "type": "string"
+        },
+        "initial_duration_seconds": {
+          "description": "InitialDurationSeconds is the auction window's starting length.",
+          "example": 35,
+          "type": "integer"
+        },
+        "minimum_bid": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/fanaticslive.Money"
+            }
+          ],
+          "description": "MinimumBid is the opening bid."
+        },
+        "next_bid": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/fanaticslive.Money"
+            }
+          ],
+          "description": "NextBid is the smallest bid that would lead now."
+        },
+        "next_bid_local": {
+          "$ref": "#/definitions/fanaticslive.Money"
+        },
+        "publish_id": {
+          "type": "string"
+        },
+        "spot": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/fanaticslive.AuctionSpot"
+            }
+          ],
+          "description": "Spot is the spot being auctioned."
+        },
+        "status": {
+          "description": "Status values observed live 2026-12-19: ACTIVE (bidding open),\nSELECTION_PENDING (bidding closed, winner picking a spot), COMPLETE,\nFAILED. Not an exhaustive list.",
+          "enum": [
+            "ACTIVE",
+            "SELECTION_PENDING",
+            "COMPLETE",
+            "FAILED"
+          ],
+          "example": "ACTIVE",
+          "type": "string"
+        },
+        "trusted_users_only": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.CurrentBreak": {
+      "properties": {
+        "break_spots_counts": {
+          "$ref": "#/definitions/fanaticslive.BreakSpotsCounts"
+        },
+        "id": {
+          "type": "string"
+        },
+        "minimum_bid": {
+          "$ref": "#/definitions/fanaticslive.Money"
+        },
+        "pricing_type": {
+          "description": "PricingType: SET_PRICE (fixed spot prices) or AUCTION (spots\nauctioned live from minimum_bid), both observed live 2026-12-17.",
+          "enum": [
+            "SET_PRICE",
+            "AUCTION"
+          ],
+          "example": "SET_PRICE",
+          "type": "string"
+        },
+        "status": {
+          "description": "Status: READY, RIPPING, and COMPLETE were observed live; other\ntransitional states almost certainly also exist but were not\nobserved.",
+          "enum": [
+            "READY",
+            "RIPPING",
+            "COMPLETE"
+          ],
+          "example": "READY",
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "type": {
+          "description": "Type: PERSONAL (single buyer) and GROUP (sold by the spot) were\nobserved live.",
+          "enum": [
+            "PERSONAL",
+            "GROUP"
+          ],
+          "example": "PERSONAL",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.CurrentInstantRipBreakSpot": {
+      "properties": {
+        "digital_rip_status": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/definitions/fanaticslive.InstantRipItem"
+          },
+          "type": "array"
+        },
+        "user": {
+          "$ref": "#/definitions/fanaticslive.InstantRipUser"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.InstantRipBreakProduct": {
+      "properties": {
+        "is_digital": {
+          "type": "boolean"
+        },
+        "product_id": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.InstantRipBreakSpot": {
+      "properties": {
+        "digital_rip_status": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.InstantRipItem": {
+      "properties": {
+        "grading_service": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "image_urls": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "item_type": {
+          "description": "ItemType and RevealState value spaces are unconfirmed -- see the\nInstantRipBreakSpot doc comment; no live instant rip was in progress\nduring research to observe real values.",
+          "type": "string"
+        },
+        "reveal_state": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.InstantRipUser": {
+      "properties": {
+        "avatar_url": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "username": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.InstantRipsBreak": {
+      "properties": {
+        "current_instant_rip_break_spot": {
+          "$ref": "#/definitions/fanaticslive.CurrentInstantRipBreakSpot"
+        },
+        "id": {
+          "type": "string"
+        },
+        "products": {
+          "items": {
+            "$ref": "#/definitions/fanaticslive.InstantRipBreakProduct"
+          },
+          "type": "array"
+        },
+        "spots": {
+          "items": {
+            "$ref": "#/definitions/fanaticslive.InstantRipBreakSpot"
+          },
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "READY",
+            "RIPPING",
+            "COMPLETE"
+          ],
+          "example": "READY",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.InstantRipsResponse": {
+      "properties": {
+        "channel_name": {
+          "type": "string"
+        },
+        "current_break": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/fanaticslive.InstantRipsBreak"
+            }
+          ],
+          "description": "CurrentBreak is nil when the show has no active break at request\ntime (confirmed live: mirrors Show.CurrentBreak's nullability)."
+        },
+        "shop_name": {
+          "type": "string"
+        },
+        "show_id": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.League": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "logo_url": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.LeaguesResponse": {
+      "properties": {
+        "leagues": {
+          "items": {
+            "$ref": "#/definitions/fanaticslive.League"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.LiveShow": {
+      "properties": {
+        "channel": {
+          "$ref": "#/definitions/fanaticslive.LiveShowChannel"
+        },
+        "cover_image_url": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "id": {
+          "description": "pass as the :id path param to /fanaticslive/show/{id}",
+          "type": "string"
+        },
+        "leagues": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "name": {
+          "type": "string"
+        },
+        "starts_at": {
+          "type": "string"
+        },
+        "status": {
+          "description": "Status is the show's own lifecycle state: ACTIVE (currently live),\nPREPARING (scheduled, not yet started), or COMPLETE (ended -- confirmed\nlive 2026-09-16 via a shop's replay list; ended shows drop out of\nFanatics Live's own league/browse feeds essentially immediately, which\nis why COMPLETE only ever surfaces through a replay-scoped list like\nGET /fanaticslive/shop/{slug}/shows?status=replay, never from Browse).",
+          "enum": [
+            "ACTIVE",
+            "PREPARING",
+            "COMPLETE"
+          ],
+          "example": "ACTIVE",
+          "type": "string"
+        },
+        "viewers": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.LiveShowChannel": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "shop": {
+          "$ref": "#/definitions/fanaticslive.LiveShowShop"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.LiveShowShop": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "logo_url": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.Money": {
+      "properties": {
+        "amount": {
+          "type": "number"
+        },
+        "amount_display": {
+          "type": "string"
+        },
+        "currency": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.ShopChannel": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.ShopLinks": {
+      "properties": {
+        "instagram": {
+          "type": "string"
+        },
+        "tiktok": {
+          "type": "string"
+        },
+        "web": {
+          "type": "string"
+        },
+        "x": {
+          "type": "string"
+        },
+        "youtube": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.ShopResponse": {
+      "properties": {
+        "channels": {
+          "items": {
+            "$ref": "#/definitions/fanaticslive.ShopChannel"
+          },
+          "type": "array"
+        },
+        "country": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "follower_count": {
+          "type": "integer"
+        },
+        "id": {
+          "type": "string"
+        },
+        "links": {
+          "$ref": "#/definitions/fanaticslive.ShopLinks"
+        },
+        "logo_url": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "staffers": {
+          "items": {
+            "$ref": "#/definitions/fanaticslive.ShopStaffer"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.ShopShowsResponse": {
+      "properties": {
+        "has_more": {
+          "type": "boolean"
+        },
+        "next_cursor": {
+          "type": "string"
+        },
+        "shows": {
+          "items": {
+            "$ref": "#/definitions/fanaticslive.LiveShow"
+          },
+          "type": "array"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "live",
+            "replay"
+          ],
+          "example": "live",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.ShopStaffer": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "username": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.ShopSummary": {
+      "properties": {
+        "follower_count": {
+          "type": "integer"
+        },
+        "id": {
+          "type": "string"
+        },
+        "logo_url": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "slug": {
+          "description": "pass as the :slug path param to /fanaticslive/shop/{slug}",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.ShopsResponse": {
+      "properties": {
+        "shops": {
+          "items": {
+            "$ref": "#/definitions/fanaticslive.ShopSummary"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.ShowChannel": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "shop": {
+          "$ref": "#/definitions/fanaticslive.ShowChannelShop"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.ShowChannelShop": {
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "follower_count": {
+          "type": "integer"
+        },
+        "id": {
+          "type": "string"
+        },
+        "logo_url": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.ShowResponse": {
+      "properties": {
+        "breaks": {
+          "items": {
+            "$ref": "#/definitions/fanaticslive.BreakSummary"
+          },
+          "type": "array"
+        },
+        "channel": {
+          "$ref": "#/definitions/fanaticslive.ShowChannel"
+        },
+        "country": {
+          "type": "string"
+        },
+        "cover_image_url": {
+          "type": "string"
+        },
+        "current_auction": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/fanaticslive.CurrentAuction"
+            }
+          ],
+          "description": "CurrentAuction is the show's latest spot auction (Fanatics Live's\nliveStream.currentBreakSpotAuction). It is not cleared when the auction\nends, so read Status and EndsAt before treating it as running."
+        },
+        "current_break": {
+          "$ref": "#/definitions/fanaticslive.CurrentBreak"
+        },
+        "description": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "leagues": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "name": {
+          "type": "string"
+        },
+        "starts_at": {
+          "type": "string"
+        },
+        "status": {
+          "description": "Status: see LiveShow.Status for the full confirmed enum.",
+          "enum": [
+            "ACTIVE",
+            "PREPARING",
+            "COMPLETE"
+          ],
+          "example": "ACTIVE",
+          "type": "string"
+        },
+        "viewers": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.ShowSpotsResponse": {
+      "properties": {
+        "breaks": {
+          "items": {
+            "$ref": "#/definitions/fanaticslive.BreakDetail"
+          },
+          "type": "array"
+        },
+        "channel": {
+          "$ref": "#/definitions/fanaticslive.LiveShowChannel"
+        },
+        "country": {
+          "example": "GB",
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "starts_at": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "ACTIVE",
+            "PREPARING",
+            "COMPLETE"
+          ],
+          "example": "COMPLETE",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.SpotBuyer": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "username": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.SpotSearchCategory": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.SpotSearchProduct": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "is_digital": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "quantity": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.SpotSearchResponse": {
+      "properties": {
+        "extras": {
+          "description": "Extras carries every upstream field this API does not model as a named field,\nmirroring the upstream object shape. Nothing the upstream sent is dropped.",
+          "type": "object"
+        },
+        "page": {
+          "type": "integer"
+        },
+        "per_page": {
+          "type": "integer"
+        },
+        "query": {
+          "type": "string"
+        },
+        "spots": {
+          "items": {
+            "$ref": "#/definitions/fanaticslive.SpotSearchResult"
+          },
+          "type": "array"
+        },
+        "total": {
+          "description": "Total counts every matching spot. Only the first 1,000 can be paged\nthrough; narrow the query or add filters to reach the rest.",
+          "type": "integer"
+        },
+        "total_pages": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.SpotSearchResult": {
+      "properties": {
+        "break_id": {
+          "type": "string"
+        },
+        "break_title": {
+          "type": "string"
+        },
+        "break_to_vault_eligible": {
+          "type": "boolean"
+        },
+        "categories": {
+          "items": {
+            "$ref": "#/definitions/fanaticslive.SpotSearchCategory"
+          },
+          "type": "array"
+        },
+        "channel_id": {
+          "type": "string"
+        },
+        "channel_name": {
+          "type": "string"
+        },
+        "currency": {
+          "example": "GBP",
+          "type": "string"
+        },
+        "extras": {
+          "description": "Extras carries every upstream field this API does not model as a named field,\nmirroring the upstream object shape. Nothing the upstream sent is dropped.",
+          "type": "object"
+        },
+        "id": {
+          "type": "string"
+        },
+        "leagues": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "logo_url": {
+          "type": "string"
+        },
+        "name": {
+          "description": "Name is the spot's allocation label (team, player or \"Personal N\").",
+          "type": "string"
+        },
+        "price": {
+          "description": "Price is in the minor unit of Currency (6700 GBP is £67.00).",
+          "type": "integer"
+        },
+        "products": {
+          "items": {
+            "$ref": "#/definitions/fanaticslive.SpotSearchProduct"
+          },
+          "type": "array"
+        },
+        "regions": {
+          "additionalProperties": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "description": "Regions marks the markets the spot is sold in, 1 for yes and 0 for no,\nkeyed by country code (AT, DE, GB, US).",
+          "type": "object"
+        },
+        "shop_id": {
+          "type": "string"
+        },
+        "shop_name": {
+          "type": "string"
+        },
+        "shop_slug": {
+          "type": "string"
+        },
+        "show_country": {
+          "example": "GB",
+          "type": "string"
+        },
+        "show_id": {
+          "type": "string"
+        },
+        "show_name": {
+          "type": "string"
+        },
+        "show_starts_at": {
+          "type": "string"
+        },
+        "show_status": {
+          "example": "preparing",
+          "type": "string"
+        },
+        "updated_at": {
+          "description": "UpdatedAt is when the index last updated the spot, in Unix seconds.",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.breakResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/fanaticslive.BreakDetail"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.browseResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/fanaticslive.BrowseResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.channelResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/fanaticslive.ChannelResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.instantRipsResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/fanaticslive.InstantRipsResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.leaguesResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/fanaticslive.LeaguesResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.shopResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/fanaticslive.ShopResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.shopShowsResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/fanaticslive.ShopShowsResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.shopsResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/fanaticslive.ShopsResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.showResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/fanaticslive.ShowResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.showSpotsResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/fanaticslive.ShowSpotsResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "fanaticslive.spotSearchResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/fanaticslive.SpotSearchResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "host": "api.crawlora.net",
+  "info": {
+    "contact": {
+      "email": "support@crawlora.net",
+      "name": "API Support",
+      "url": "https://crawlora.net"
+    },
+    "description": "Crawlora is a hosted web-data and SERP API: call documented REST endpoints and get normalized JSON instead of HTML to parse — across search/SERP, maps and local, e-commerce, app stores, social, media and finance. One API key; Crawlora runs the proxy rotation, headless browsers and parsing behind the scenes. Billed pay-on-success: charged only on a successful 2xx response, 1-10 credits per call, with a free tier of 2,000 credits per month and no card. A hosted MCP server (mcp.crawlora.net/mcp) exposes the same catalog as agent tools. Search endpoints accept `q` as a universal alias for whichever search-term parameter they document (`query`, `term`, `keyword`, or Amazon's `k`), so one parameter name works across the whole catalog; an explicitly supplied documented name always wins.",
+    "license": {
+      "name": "Crawlora Terms of Service",
+      "url": "https://crawlora.net/terms"
+    },
+    "termsOfService": "https://crawlora.net/terms",
+    "title": "Crawlora API",
+    "version": "1.2",
+    "x-logo": {
+      "altText": "Crawlora",
+      "backgroundColor": "#FFFFFF",
+      "url": "https://raw.githubusercontent.com/Crawlora-org/crawlora-mcp/main/assets/logo-400x400.png"
+    }
+  },
+  "paths": {
+    "/fanaticslive/break/{id}": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns one Fanatics Live break as its own break page lists it: pricing type (set price or auction), selection type, minimum bid, spot counts, the products it opens with quantities, the show and shop it belongs to, and every spot with its team or player label, spot number, listed price, raw price, availability and buyer.",
+        "operationId": "fanaticslive-break",
+        "parameters": [
+          {
+            "description": "Fanatics Live break id (UUID), e.g. from a show's breaks[].id or a spot search result's break_id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string",
+            "x-example": "9eb13043-0c5d-4281-9cae-27c6949be42f"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/fanaticslive.breakResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get a Fanatics Live break with every spot",
+        "tags": [
+          "fanaticslive"
+        ]
+      }
+    },
+    "/fanaticslive/browse": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns the live and upcoming shows currently listed under a Fanatics Live league: name, status, cover image, viewers, and the hosting channel/shop.",
+        "operationId": "fanaticslive-browse",
+        "parameters": [
+          {
+            "description": "Fanatics Live league type code. See GET /fanaticslive/leagues for the full list.",
+            "enum": [
+              "NFL",
+              "NCAA_FB",
+              "NBA",
+              "MLB",
+              "SOCCER",
+              "NHL",
+              "POKEMON",
+              "STAR_WARS",
+              "MLS",
+              "UFC",
+              "WWE",
+              "F1",
+              "NASCAR",
+              "DISNEY",
+              "GARBAGE_PAIL_KIDS",
+              "MAGIC_THE_GATHERING",
+              "WNBA",
+              "NCAA_BK",
+              "GOLF",
+              "VEE_FRIENDS",
+              "DUDE_PERFECT",
+              "OTHER",
+              "ORIGINALS"
+            ],
+            "in": "query",
+            "name": "league",
+            "required": true,
+            "type": "string",
+            "x-example": "POKEMON"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/fanaticslive.browseResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Browse Fanatics Live shows by league",
+        "tags": [
+          "fanaticslive"
+        ]
+      }
+    },
+    "/fanaticslive/channel/{id}": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns a Fanatics Live channel's own detail page: its parent shop, and a first page of its live/upcoming and past/replay shows. A shop can run several channels (e.g. a league-specific sub-feed) -- see /fanaticslive/shop/{slug} for a shop's full channel list and /fanaticslive/shop/{slug}/shows for cursor-paginated access to a full show history.",
+        "operationId": "fanaticslive-channel",
+        "parameters": [
+          {
+            "description": "Fanatics Live channel id (a UUID), e.g. from a shop or show result's channel.id field",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string",
+            "x-example": "adc4b55f-5e10-4ed0-8680-11875cfe1c94"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/fanaticslive.channelResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get a Fanatics Live channel's detail page",
+        "tags": [
+          "fanaticslive"
+        ]
+      }
+    },
+    "/fanaticslive/leagues": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns Fanatics Live's full league/category list (e.g. \"Pokemon\", \"NFL\", \"MTG\"). Each entry's type is usable directly with /fanaticslive/browse's league filter.",
+        "operationId": "fanaticslive-leagues",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/fanaticslive.leaguesResponseDoc"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get Fanatics Live's league taxonomy",
+        "tags": [
+          "fanaticslive"
+        ]
+      }
+    },
+    "/fanaticslive/shop/{slug}": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns a Fanatics Live shop's public profile page: description, social links, follower count, and its channels and staffers.",
+        "operationId": "fanaticslive-shop",
+        "parameters": [
+          {
+            "description": "Fanatics Live shop slug, e.g. from a shops-list result's slug field",
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "type": "string",
+            "x-example": "we-the-hobby"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/fanaticslive.shopResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get a Fanatics Live shop's public profile",
+        "tags": [
+          "fanaticslive"
+        ]
+      }
+    },
+    "/fanaticslive/shop/{slug}/shows": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns a Fanatics Live shop's own live/upcoming or past/replay show list -- distinct from /fanaticslive/browse, which lists shows across all shops filtered by league. status=replay is the only way to observe a COMPLETE-status show.",
+        "operationId": "fanaticslive-shop-shows",
+        "parameters": [
+          {
+            "description": "Fanatics Live shop slug, e.g. from a shops-list result's slug field",
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "type": "string",
+            "x-example": "going-twice"
+          },
+          {
+            "description": "Which show list to return",
+            "enum": [
+              "live",
+              "replay"
+            ],
+            "in": "query",
+            "name": "status",
+            "required": true,
+            "type": "string",
+            "x-example": "live"
+          },
+          {
+            "description": "Pagination cursor from a previous response's next_cursor",
+            "in": "query",
+            "name": "after",
+            "type": "string"
+          },
+          {
+            "description": "Max shows to return, 1-30 (default 24)",
+            "in": "query",
+            "maximum": 30,
+            "minimum": 1,
+            "name": "limit",
+            "type": "integer",
+            "x-example": 24
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/fanaticslive.shopShowsResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get a Fanatics Live shop's own live or replay show list",
+        "tags": [
+          "fanaticslive"
+        ]
+      }
+    },
+    "/fanaticslive/shops": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns Fanatics Live's full public shop directory: every shop's id, name, slug, logo, and follower count. Each entry's slug is usable directly with /fanaticslive/shop/{slug}.",
+        "operationId": "fanaticslive-shops",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/fanaticslive.shopsResponseDoc"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get Fanatics Live's shop directory",
+        "tags": [
+          "fanaticslive"
+        ]
+      }
+    },
+    "/fanaticslive/show/{id}": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns a Fanatics Live live show's detail page: status, viewers, hosting channel/shop, its currently active break/lot, its full break/lot list, and its latest spot auction (current high bid, next bid, high bidder, status and end time).",
+        "operationId": "fanaticslive-show",
+        "parameters": [
+          {
+            "description": "Fanatics Live show id, e.g. from a browse result's id field",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string",
+            "x-example": "1b1aeec0-346b-4c8f-941a-bcb8af558a5a"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/fanaticslive.showResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get a Fanatics Live show's detail page",
+        "tags": [
+          "fanaticslive"
+        ]
+      }
+    },
+    "/fanaticslive/show/{id}/instant-rips": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns a Fanatics Live show's current break's digital-instant-rip state: spot claim/rip progress and the currently revealing item, when a rip is actively in progress. current_break is omitted when the show has no active break at request time.",
+        "operationId": "fanaticslive-instant-rips",
+        "parameters": [
+          {
+            "description": "Fanatics Live show id, the same id GET /fanaticslive/show/{id} takes",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string",
+            "x-example": "186f8cac-d031-436a-b46d-9d9f0b839df2"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/fanaticslive.instantRipsResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get a Fanatics Live show's current instant-rip state",
+        "tags": [
+          "fanaticslive"
+        ]
+      }
+    },
+    "/fanaticslive/show/{id}/spots": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns a Fanatics Live show with every break and every spot in one call: each break's pricing type, minimum bid, products and spot counts, and each spot's label, listed price, raw price, availability and buyer. On a completed show the claimed spots keep the amount they went for in raw_price, including the final amounts of auction breaks. Page a shop's past shows with /fanaticslive/shop/{slug}/shows?status=replay to build a price history.",
+        "operationId": "fanaticslive-show-spots",
+        "parameters": [
+          {
+            "description": "Fanatics Live show id (UUID), e.g. from /fanaticslive/shop/{slug}/shows",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string",
+            "x-example": "ed313a70-1a45-407f-8970-0784ee053cc3"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/fanaticslive.showSpotsResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get every break and spot of a Fanatics Live show",
+        "tags": [
+          "fanaticslive"
+        ]
+      }
+    },
+    "/fanaticslive/spots/search": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Searches the team, player and personal spots on sale in upcoming and live Fanatics Live breaks, the same search as the site's Explore > Spots tab. Each result has the spot's price and currency, the markets it is sold in, its break, show, channel and shop, and the products the break opens. Filter by region (GB for UK-only), league, shop, show or price. Only the first 1,000 results of a search can be paged through. Completed spots are not searchable: read them per show with /fanaticslive/show/{id}/spots.",
+        "operationId": "fanaticslive-spot-search",
+        "parameters": [
+          {
+            "description": "Search text: team, player, product, break title, shop or show name",
+            "in": "query",
+            "name": "q",
+            "type": "string",
+            "x-example": "Arsenal"
+          },
+          {
+            "description": "Market the spot is sold in",
+            "enum": [
+              "AT",
+              "DE",
+              "GB",
+              "US"
+            ],
+            "in": "query",
+            "name": "region",
+            "type": "string",
+            "x-example": "GB"
+          },
+          {
+            "description": "League type code from /fanaticslive/leagues",
+            "in": "query",
+            "name": "league",
+            "type": "string",
+            "x-example": "SOCCER"
+          },
+          {
+            "description": "Exact shop display name",
+            "in": "query",
+            "name": "shop_name",
+            "type": "string",
+            "x-example": "SideCards"
+          },
+          {
+            "description": "Keep the spots of one show (UUID)",
+            "in": "query",
+            "name": "show_id",
+            "type": "string"
+          },
+          {
+            "description": "Minimum spot price, inclusive, in the currency's minor unit (pence or cents)",
+            "in": "query",
+            "minimum": 0,
+            "name": "min_price",
+            "type": "integer",
+            "x-example": 1000
+          },
+          {
+            "description": "Maximum spot price, inclusive, in the currency's minor unit (pence or cents)",
+            "in": "query",
+            "minimum": 0,
+            "name": "max_price",
+            "type": "integer",
+            "x-example": 10000
+          },
+          {
+            "description": "1-based page number (default 1)",
+            "in": "query",
+            "minimum": 1,
+            "name": "page",
+            "type": "integer",
+            "x-example": 1
+          },
+          {
+            "description": "Results per page, 1-100 (default 28)",
+            "in": "query",
+            "maximum": 100,
+            "minimum": 1,
+            "name": "per_page",
+            "type": "integer",
+            "x-example": 28
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/fanaticslive.spotSearchResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Search spots on sale in Fanatics Live breaks",
+        "tags": [
+          "fanaticslive"
+        ]
+      }
+    }
+  },
+  "schemes": [
+    "https"
+  ],
+  "securityDefinitions": {
+    "ApiKeyAuth": {
+      "in": "header",
+      "name": "x-api-key",
+      "type": "apiKey"
+    }
+  },
+  "swagger": "2.0",
+  "tags": [
+    {
+      "name": "fanaticslive"
+    }
+  ]
+}

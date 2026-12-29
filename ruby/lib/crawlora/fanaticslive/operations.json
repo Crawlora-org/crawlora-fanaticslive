@@ -1,0 +1,525 @@
+{
+  "platform": "fanaticslive",
+  "operationCount": 11,
+  "operationIds": [
+    "fanaticslive-break",
+    "fanaticslive-browse",
+    "fanaticslive-channel",
+    "fanaticslive-instant-rips",
+    "fanaticslive-leagues",
+    "fanaticslive-shop",
+    "fanaticslive-shop-shows",
+    "fanaticslive-shops",
+    "fanaticslive-show",
+    "fanaticslive-show-spots",
+    "fanaticslive-spot-search"
+  ],
+  "methods": {
+    "break_": "fanaticslive-break",
+    "browse": "fanaticslive-browse",
+    "channel": "fanaticslive-channel",
+    "leagues": "fanaticslive-leagues",
+    "shop": "fanaticslive-shop",
+    "shop_shows": "fanaticslive-shop-shows",
+    "shops": "fanaticslive-shops",
+    "show": "fanaticslive-show",
+    "instant_rips": "fanaticslive-instant-rips",
+    "show_spots": "fanaticslive-show-spots",
+    "spot_search": "fanaticslive-spot-search"
+  },
+  "operations": {
+    "fanaticslive-break": {
+      "id": "fanaticslive-break",
+      "method": "GET",
+      "path": "/fanaticslive/break/{id}",
+      "pathParams": [
+        "id"
+      ],
+      "queryParams": [],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Fanatics Live break id (UUID), e.g. from a show's breaks[].id or a spot search result's break_id",
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "type": "string",
+          "x-example": "9eb13043-0c5d-4281-9cae-27c6949be42f"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "fanaticslive-browse": {
+      "id": "fanaticslive-browse",
+      "method": "GET",
+      "path": "/fanaticslive/browse",
+      "pathParams": [],
+      "queryParams": [
+        {
+          "name": "league",
+          "in": "query",
+          "type": "string",
+          "required": true,
+          "enum": [
+            "NFL",
+            "NCAA_FB",
+            "NBA",
+            "MLB",
+            "SOCCER",
+            "NHL",
+            "POKEMON",
+            "STAR_WARS",
+            "MLS",
+            "UFC",
+            "WWE",
+            "F1",
+            "NASCAR",
+            "DISNEY",
+            "GARBAGE_PAIL_KIDS",
+            "MAGIC_THE_GATHERING",
+            "WNBA",
+            "NCAA_BK",
+            "GOLF",
+            "VEE_FRIENDS",
+            "DUDE_PERFECT",
+            "OTHER",
+            "ORIGINALS"
+          ]
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Fanatics Live league type code. See GET /fanaticslive/leagues for the full list.",
+          "enum": [
+            "NFL",
+            "NCAA_FB",
+            "NBA",
+            "MLB",
+            "SOCCER",
+            "NHL",
+            "POKEMON",
+            "STAR_WARS",
+            "MLS",
+            "UFC",
+            "WWE",
+            "F1",
+            "NASCAR",
+            "DISNEY",
+            "GARBAGE_PAIL_KIDS",
+            "MAGIC_THE_GATHERING",
+            "WNBA",
+            "NCAA_BK",
+            "GOLF",
+            "VEE_FRIENDS",
+            "DUDE_PERFECT",
+            "OTHER",
+            "ORIGINALS"
+          ],
+          "in": "query",
+          "name": "league",
+          "required": true,
+          "type": "string",
+          "x-example": "POKEMON"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "fanaticslive-channel": {
+      "id": "fanaticslive-channel",
+      "method": "GET",
+      "path": "/fanaticslive/channel/{id}",
+      "pathParams": [
+        "id"
+      ],
+      "queryParams": [],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Fanatics Live channel id (a UUID), e.g. from a shop or show result's channel.id field",
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "type": "string",
+          "x-example": "adc4b55f-5e10-4ed0-8680-11875cfe1c94"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "fanaticslive-leagues": {
+      "id": "fanaticslive-leagues",
+      "method": "GET",
+      "path": "/fanaticslive/leagues",
+      "pathParams": [],
+      "queryParams": [],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "fanaticslive-shop": {
+      "id": "fanaticslive-shop",
+      "method": "GET",
+      "path": "/fanaticslive/shop/{slug}",
+      "pathParams": [
+        "slug"
+      ],
+      "queryParams": [],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Fanatics Live shop slug, e.g. from a shops-list result's slug field",
+          "in": "path",
+          "name": "slug",
+          "required": true,
+          "type": "string",
+          "x-example": "we-the-hobby"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "fanaticslive-shop-shows": {
+      "id": "fanaticslive-shop-shows",
+      "method": "GET",
+      "path": "/fanaticslive/shop/{slug}/shows",
+      "pathParams": [
+        "slug"
+      ],
+      "queryParams": [
+        {
+          "name": "status",
+          "in": "query",
+          "type": "string",
+          "required": true,
+          "enum": [
+            "live",
+            "replay"
+          ]
+        },
+        {
+          "name": "after",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "type": "integer"
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Fanatics Live shop slug, e.g. from a shops-list result's slug field",
+          "in": "path",
+          "name": "slug",
+          "required": true,
+          "type": "string",
+          "x-example": "going-twice"
+        },
+        {
+          "description": "Which show list to return",
+          "enum": [
+            "live",
+            "replay"
+          ],
+          "in": "query",
+          "name": "status",
+          "required": true,
+          "type": "string",
+          "x-example": "live"
+        },
+        {
+          "description": "Pagination cursor from a previous response's next_cursor",
+          "in": "query",
+          "name": "after",
+          "type": "string"
+        },
+        {
+          "description": "Max shows to return, 1-30 (default 24)",
+          "in": "query",
+          "maximum": 30,
+          "minimum": 1,
+          "name": "limit",
+          "type": "integer",
+          "x-example": 24
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "fanaticslive-shops": {
+      "id": "fanaticslive-shops",
+      "method": "GET",
+      "path": "/fanaticslive/shops",
+      "pathParams": [],
+      "queryParams": [],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "fanaticslive-show": {
+      "id": "fanaticslive-show",
+      "method": "GET",
+      "path": "/fanaticslive/show/{id}",
+      "pathParams": [
+        "id"
+      ],
+      "queryParams": [],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Fanatics Live show id, e.g. from a browse result's id field",
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "type": "string",
+          "x-example": "1b1aeec0-346b-4c8f-941a-bcb8af558a5a"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "fanaticslive-instant-rips": {
+      "id": "fanaticslive-instant-rips",
+      "method": "GET",
+      "path": "/fanaticslive/show/{id}/instant-rips",
+      "pathParams": [
+        "id"
+      ],
+      "queryParams": [],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Fanatics Live show id, the same id GET /fanaticslive/show/{id} takes",
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "type": "string",
+          "x-example": "186f8cac-d031-436a-b46d-9d9f0b839df2"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "fanaticslive-show-spots": {
+      "id": "fanaticslive-show-spots",
+      "method": "GET",
+      "path": "/fanaticslive/show/{id}/spots",
+      "pathParams": [
+        "id"
+      ],
+      "queryParams": [],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Fanatics Live show id (UUID), e.g. from /fanaticslive/shop/{slug}/shows",
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "type": "string",
+          "x-example": "ed313a70-1a45-407f-8970-0784ee053cc3"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "fanaticslive-spot-search": {
+      "id": "fanaticslive-spot-search",
+      "method": "GET",
+      "path": "/fanaticslive/spots/search",
+      "pathParams": [],
+      "queryParams": [
+        {
+          "name": "q",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "region",
+          "in": "query",
+          "type": "string",
+          "enum": [
+            "AT",
+            "DE",
+            "GB",
+            "US"
+          ]
+        },
+        {
+          "name": "league",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "shop_name",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "show_id",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "min_price",
+          "in": "query",
+          "type": "integer"
+        },
+        {
+          "name": "max_price",
+          "in": "query",
+          "type": "integer"
+        },
+        {
+          "name": "page",
+          "in": "query",
+          "type": "integer"
+        },
+        {
+          "name": "per_page",
+          "in": "query",
+          "type": "integer"
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Search text: team, player, product, break title, shop or show name",
+          "in": "query",
+          "name": "q",
+          "type": "string",
+          "x-example": "Arsenal"
+        },
+        {
+          "description": "Market the spot is sold in",
+          "enum": [
+            "AT",
+            "DE",
+            "GB",
+            "US"
+          ],
+          "in": "query",
+          "name": "region",
+          "type": "string",
+          "x-example": "GB"
+        },
+        {
+          "description": "League type code from /fanaticslive/leagues",
+          "in": "query",
+          "name": "league",
+          "type": "string",
+          "x-example": "SOCCER"
+        },
+        {
+          "description": "Exact shop display name",
+          "in": "query",
+          "name": "shop_name",
+          "type": "string",
+          "x-example": "SideCards"
+        },
+        {
+          "description": "Keep the spots of one show (UUID)",
+          "in": "query",
+          "name": "show_id",
+          "type": "string"
+        },
+        {
+          "description": "Minimum spot price, inclusive, in the currency's minor unit (pence or cents)",
+          "in": "query",
+          "minimum": 0,
+          "name": "min_price",
+          "type": "integer",
+          "x-example": 1000
+        },
+        {
+          "description": "Maximum spot price, inclusive, in the currency's minor unit (pence or cents)",
+          "in": "query",
+          "minimum": 0,
+          "name": "max_price",
+          "type": "integer",
+          "x-example": 10000
+        },
+        {
+          "description": "1-based page number (default 1)",
+          "in": "query",
+          "minimum": 1,
+          "name": "page",
+          "type": "integer",
+          "x-example": 1
+        },
+        {
+          "description": "Results per page, 1-100 (default 28)",
+          "in": "query",
+          "maximum": 100,
+          "minimum": 1,
+          "name": "per_page",
+          "type": "integer",
+          "x-example": 28
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    }
+  }
+}
